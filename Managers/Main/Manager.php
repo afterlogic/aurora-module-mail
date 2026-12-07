@@ -2179,11 +2179,16 @@ class Manager extends \Aurora\System\Managers\AbstractManager
      */
     private function _parseSearchString($sSearch)
     {
+        if (\strcspn($sSearch, "\r\n\0") !== \strlen($sSearch)) {
+            throw new ApiException(\Aurora\System\Notifications::InvalidInputParameter);
+        }
+
         $aResult = array(
             'OTHER' => ''
         );
 
         $aCache = array();
+        $aQuotedEscapes = array('\\\\' => '\\', '\\"' => '"', "\\'" => "'");
 
         $sSearch = \trim(\preg_replace('/[\s]+/', ' ', $sSearch));
         $sSearch = \trim(\preg_replace('/(e?mail|from|to|subject|has|date|text|body): /i', '\\1:', $sSearch));
@@ -2196,7 +2201,7 @@ class Manager extends \Aurora\System\Managers\AbstractManager
                     $sKey = \md5(\mt_rand(10000, 90000) . \microtime(true));
                 } while (isset($aCache[$sKey]));
 
-                $aCache[$sKey] = \stripcslashes($sItem);
+                $aCache[$sKey] = \strtr($sItem, $aQuotedEscapes);
                 $sSearch = \str_replace($sItem, $sKey, $sSearch);
             }
         }
@@ -2208,7 +2213,7 @@ class Manager extends \Aurora\System\Managers\AbstractManager
                     $sKey = \md5(\mt_rand(10000, 90000) . \microtime(true));
                 } while (isset($aCache[$sKey]));
 
-                $aCache[$sKey] = \stripcslashes($sItem);
+                $aCache[$sKey] = \strtr($sItem, $aQuotedEscapes);
                 $sSearch = \str_replace($sItem, $sKey, $sSearch);
             }
         }
