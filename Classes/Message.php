@@ -852,6 +852,7 @@ class Message
                 }
 
                 foreach ($aValues as $value) {
+                    $value = trim($value);
                     if (stripos($value, 'mailto:') === 0) {
                         $sEmailCheck = str_ireplace('mailto:', '', $value);
                         $aEmailData = explode('?', $sEmailCheck);
@@ -859,7 +860,10 @@ class Message
                             $sEmail = $aEmailData[0];
                         }
                     } elseif (filter_var($value, FILTER_VALIDATE_URL)) {
-                        $sUrl = $value;
+                        $sScheme = strtolower(parse_url($value, PHP_URL_SCHEME) ?? '');
+                        if (in_array($sScheme, ['http', 'https'], true)) {
+                            $sUrl = $value;
+                        }
                     }
                 }
 
