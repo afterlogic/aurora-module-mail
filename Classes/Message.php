@@ -1299,7 +1299,7 @@ class Message
                 );
             }
 
-            $mResult['Html'] = $sHtml;
+            $mResult['Html'] = \Aurora\System\Utils::DisableHtmlForms($sHtml);
             $mResult['Plain'] = 0 === strlen($sPlain) ? '' : \MailSo\Base\HtmlUtils::ConvertPlainToHtml($sPlain);
             $mResult['PlainRaw'] = \trim($sPlain);
             $mResult['Rtl'] = 0 < \strlen($mResult['Plain']) ? \MailSo\Base\Utils::IsRTL($mResult['Plain']) : false;
