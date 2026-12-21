@@ -7139,6 +7139,14 @@ class Module extends \Aurora\System\Module\AbstractModule
     {
         \Aurora\System\Api::checkUserRoleIsAtLeast(\Aurora\System\Enums\UserRole::NormalUser);
 
+        $oCoreWebclientModule = \Aurora\System\Api::GetModule('CoreWebclient');
+        if ($oCoreWebclientModule instanceof \Aurora\Modules\CoreWebclient\Module) {
+            $sVueHtml = $oCoreWebclientModule->RenderVueDesktop();
+            if ($sVueHtml !== null) {
+                return $sVueHtml;
+            }
+        }
+
         $oApiIntegrator = \Aurora\System\Managers\Integrator::getInstance();
 
         if ($oApiIntegrator) {
@@ -7148,7 +7156,6 @@ class Module extends \Aurora\System\Module\AbstractModule
                 'modules_list' => $oApiIntegrator->GetModulesForEntry('MailWebclient')
             );
 
-            $oCoreWebclientModule = \Aurora\System\Api::GetModule('CoreWebclient');
             if ($oCoreWebclientModule instanceof \Aurora\System\Module\AbstractModule) {
                 $sResult = \file_get_contents($oCoreWebclientModule->GetPath() . '/templates/Index.html');
                 if (\is_string($sResult)) {
